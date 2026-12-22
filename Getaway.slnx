@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="Getaway/Getaway.vcxproj" />
+  <Project Path="Getaway/Getaway.vcxproj" Id="efd7d9fa-949b-4d89-91da-306af6f24287" />
 </Solution>

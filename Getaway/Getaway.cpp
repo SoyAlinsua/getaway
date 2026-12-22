@@ -1,83 +1,55 @@
 #include <iostream>
-#include <vector>
-#include <string>
 #include <conio.h>
-#include <cstdlib>
 #include <Windows.h>
+#include "Level.h"
+#include "Player.h"
 
 int main()
 {
-	std::vector<std::string> Map =
-	{
-		"####################",
-		"#..................#",
-		"#.#####....#####...#",
-		"#.#...#....#.......#",
-		"#.#...######...###.#",
-		"#..................#",
-		"####################"
-
-	};
-
-	int PlayerX = 1;
-	int PlayerY = 1;
-
+	Level TheLevel;
+	Player ThePlayer(1, 1);
 	bool bRunning = true;
 
 	while (bRunning)
 	{
+		// Redraw in place (no flicker)
 		COORD TopLeft = { 0, 0 };
-		SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), TopLeft); // Go Back to the Top-Left corner.
+		SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), TopLeft);
 
-		for (int Y = 0; Y < Map.size(); Y++)
-		{
-			for (int X = 0; X < Map[Y].size(); X++)
-			{
-				if (X == PlayerX && Y == PlayerY)
-				{
-					std::cout << "@";
-				}
-				else
-				{
-					std::cout << Map[Y][X];
-				}
-			}
+		TheLevel.Draw(ThePlayer);
+		std::cout << "\nPosition: " << ThePlayer.GetX() << ", " << ThePlayer.GetY() << "   \n";
 
-			std::cout << "\n";
-		}
-
-		std::cout << "\nPosition: " << PlayerX << ", " << PlayerY << "   \n";
-
+		//One key per frame; discard extras so held keys don't pile up
 		char Key = _getch();
-
-		while (_kbhit()) // To avoid extra presses.
+		while (_kbhit())
 		{
 			(void)_getch();
 		}
 
-		int NewX = PlayerX;
-		int NewY = PlayerY;
+		// Direction for this frame (0, 0 = stay)
+		int DX = 0;
+		int DY = 0;
 
 		switch (Key)
 		{
 		case 'w':
 		case 'W':
-			NewY--;
+			DY = -1;
 			break;
 
 		case 's':
 		case 'S':
-			NewY++;
+			DY = 1;
 			break;
 
 		case 'a':
 		case 'A':
-			NewX--;
+			DX = -1;
 			break;
 
 		case 'd':
 		case 'D':
-			NewX++;
+			DX = 1;
 			break;
 
 		case 'q':
@@ -86,12 +58,8 @@ int main()
 			break;
 		}
 
-		if (Map[NewY][NewX] != '#')
-		{
-			PlayerX = NewX;
-			PlayerY = NewY;
-		}
+		ThePlayer.TryMove(DX, DY, TheLevel);
 	}
-	
+
 	return 0;
 }
