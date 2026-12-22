@@ -20,6 +20,19 @@ Find the money and reach the safehouse before the police catch you.
 
 Early development. Currently: map drawing, movement and walls.
 
+## Code structure
+
+- `Getaway.cpp`: the game loop (draw, input, move)
+- `Level.h/.cpp`: the map, wall checks and drawing
+- `Player.h/.cpp`: position and movement
+
+## Running
+
+Download `Getaway.exe` from the [Releases](../../releases) page and double-click it. Windows only.
+
+Windows may show a SmartScreen warning because the game isn't signed.
+Click **More info → Run anyway** to start it.
+
 ## Building
 
 Open `Getaway.sln` in Visual Studio 2026 and build the **Release** configuration.
