@@ -18,7 +18,7 @@ Find the money and reach the safehouse before the police catch you.
 
 ## Status
 
-Early development. Currently: map drawing, movement and walls.
+Early development. Currently: map, movement, walls and a wandering police car (P).
 
 ## Code structure
 
