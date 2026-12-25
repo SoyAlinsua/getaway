@@ -2,6 +2,7 @@
 #include <random>
 
 class Level;
+class Player;
 
 class Police
 {
@@ -10,6 +11,7 @@ public:
 	int GetX() const;
 	int GetY() const;
 	void MoveRandomly(const Level& TheLevel);
+	void ChasePlayer(const Player& ThePlayer, const Level& TheLevel);
 
 private:
 	int X;

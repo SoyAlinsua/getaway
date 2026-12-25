@@ -72,7 +72,7 @@ int main()
 		// Police move after the player, unless the player already ran into them
 		if (!IsCaught(ThePlayer, ThePolice))
 		{
-			ThePolice.MoveRandomly(TheLevel);
+			ThePolice.ChasePlayer(ThePlayer, TheLevel);
 		}
 
 		// Caught: draw one last frame so the player sees where, then end the game
