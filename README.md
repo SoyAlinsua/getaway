@@ -8,6 +8,8 @@ Find the money and reach the safehouse before the police catch you.
 #@.................#
 #.#####....#####...#
 #.#...#....#.......#
+#.#...######...###.#
+#................P.#
 ####################
 ```
 
@@ -16,15 +18,18 @@ Find the money and reach the safehouse before the police catch you.
 - **W A S D**: move
 - **Q**: quit
 
+`@` is you, `P` is the police. If the police reach you, you're **BUSTED**.
+
 ## Status
 
-Early development. Currently: map, movement, walls and a wandering police car (P).
+Early development. Currently: map, movement, walls, and a police car (`P`) that chases you, with some random moves so it isn't too predictable.
 
 ## Code structure
 
-- `Getaway.cpp`: the game loop (draw, input, move)
+- `Getaway.cpp`: the game loop (draw, input, move, catch check)
 - `Level.h/.cpp`: the map, wall checks and drawing
 - `Player.h/.cpp`: position and movement
+- `Police.h/.cpp`: the police car, its chase logic and random moves
 
 ## Running
 
