@@ -61,3 +61,10 @@
 #*.PDF   diff=astextplain
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
+
+###############################################################################
+# GitHub language statistics
+#
+# .h files are C++ headers in this project.
+###############################################################################
+*.h linguist-language=C++
