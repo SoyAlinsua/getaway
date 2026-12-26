@@ -22,7 +22,7 @@ Find the money and reach the safehouse before the police catch you.
 
 ## Status
 
-Early development. Currently: map, movement, walls, a police car (`P`) that chases you, with some random moves so it isn't too predictable, and a safehouse (`H`). Reach it to escape; get caught and you're BUSTED. Press `q` to give up.
+Early development. Currently: map, movement, walls, a police car (`P`) that chases you, with some random moves so it isn't too predictable, and a safehouse (`H`). Reach it to escape; get caught and you're BUSTED. Press `Q` to give up.
 
 **Next up:** play again, money (`$`) to collect, and real-time police.
 
