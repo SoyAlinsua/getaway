@@ -7,7 +7,7 @@ Find the money and reach the safehouse before the police catch you.
 ####################
 #@.................#
 #.#####....#####...#
-#.#...#....#.......#
+#.#...#....#.H.....#
 #.#...######...###.#
 #................P.#
 ####################
@@ -18,18 +18,21 @@ Find the money and reach the safehouse before the police catch you.
 - **W A S D**: move
 - **Q**: quit
 
-`@` is you, `P` is the police. If the police reach you, you're **BUSTED**.
+`@` is you, `P` is the police and `H` is the safehouse. If the police reach you, you're **BUSTED**.
 
 ## Status
 
-Early development. Currently: map, movement, walls, and a police car (`P`) that chases you, with some random moves so it isn't too predictable.
+Early development. Currently: map, movement, walls, a police car (`P`) that chases you, with some random moves so it isn't too predictable, and a safehouse (`H`). Reach it to escape; get caught and you're BUSTED. Press `q` to give up.
+
+**Next up:** play again, money (`$`) to collect, and real-time police.
 
 ## Code structure
 
-- `Getaway.cpp`: the game loop (draw, input, move, catch check)
-- `Level.h/.cpp`: the map, wall checks and drawing
+- `Getaway.cpp`: the game loop (draw, input, move, escape and catch checks, endings)
+- `Level.h/.cpp`: the map, wall and safehouse checks, and drawing
 - `Player.h/.cpp`: position and movement
 - `Police.h/.cpp`: the police car, its chase logic and random moves
+- `GameState.h`: `EGameState` (Playing, Caught, Escaped, Quit)
 
 ## Running
 
@@ -40,5 +43,5 @@ Click **More info → Run anyway** to start it.
 
 ## Building
 
-Open `Getaway.sln` in Visual Studio 2026 and build the **Release** configuration.
+Open `Getaway.slnx` in Visual Studio 2026 and build the **Release** configuration.
 Windows only (uses `conio.h` and `windows.h`).
