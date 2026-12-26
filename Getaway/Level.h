@@ -10,6 +10,7 @@ class Level
 public:
 	Level();
 	bool IsWall(int X, int Y) const;
+	bool IsSafehouse(int X, int Y) const;
 	void Draw(const Player& ThePlayer, const Police& ThePolice) const;
 
 private:

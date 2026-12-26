@@ -4,6 +4,7 @@
 #include "Level.h"
 #include "Player.h"
 #include "Police.h"
+#include "GameState.h"
 
 bool IsCaught(const Player& ThePlayer, const Police& ThePolice)
 {
@@ -11,22 +12,27 @@ bool IsCaught(const Player& ThePlayer, const Police& ThePolice)
 		&& ThePlayer.GetY() == ThePolice.GetY();
 }
 
+void DrawFrame(const Level& TheLevel, const Player& ThePlayer, const Police& ThePolice)
+{
+	// Redraw in place (no flicker)
+	COORD TopLeft = { 0, 0 };
+	SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), TopLeft);
+
+	TheLevel.Draw(ThePlayer, ThePolice);
+	std::cout << "\nPosition: " << ThePlayer.GetX() << ", " << ThePlayer.GetY() << "   \n"
+		<< "Police: " << ThePolice.GetX() << ", " << ThePolice.GetY() << "   \n";
+}
+
 int main()
 {
 	Level TheLevel;
 	Player ThePlayer(1, 1);
 	Police ThePolice(17, 5);
-	bool bRunning = true;
+	EGameState State = EGameState::Playing;
 
-	while (bRunning)
+	while (State == EGameState::Playing)
 	{
-		// Redraw in place (no flicker)
-		COORD TopLeft = { 0, 0 };
-		SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), TopLeft);
-
-		TheLevel.Draw(ThePlayer, ThePolice);
-		std::cout << "\nPosition: " << ThePlayer.GetX() << ", " << ThePlayer.GetY() << "   \n"
-			<< "Police: " << ThePolice.GetX() << ", " << ThePolice.GetY() << "   \n";
+		DrawFrame(TheLevel, ThePlayer, ThePolice);
 
 		// One key per frame; discard extras so held keys don't pile up
 		char Key = _getch();
@@ -63,29 +69,46 @@ int main()
 
 		case 'q':
 		case 'Q':
-			bRunning = false;
+			State = EGameState::Quit;
 			break;
 		}
 
 		ThePlayer.TryMove(DX, DY, TheLevel);
 
-		// Police move after the player, unless the player already ran into them
-		if (!IsCaught(ThePlayer, ThePolice))
+		if (TheLevel.IsSafehouse(ThePlayer.GetX(), ThePlayer.GetY()))
+		{
+			State = EGameState::Escaped;
+		}
+		else if (IsCaught(ThePlayer, ThePolice))
+		{
+			State = EGameState::Caught;
+		}
+
+		// Police move only if the game is still on
+		if (State == EGameState::Playing)
 		{
 			ThePolice.ChasePlayer(ThePlayer, TheLevel);
+
+			if (IsCaught(ThePlayer, ThePolice))
+			{
+				State = EGameState::Caught;
+			}
 		}
+	}
 
-		// Caught: draw one last frame so the player sees where, then end the game
-		if (IsCaught(ThePlayer, ThePolice))
-		{
-			COORD TopLeft = { 0, 0 };
-			SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), TopLeft);
+	DrawFrame(TheLevel, ThePlayer, ThePolice);
 
-			TheLevel.Draw(ThePlayer, ThePolice);
-
-			std::cout << "\nBUSTED! The police caught you!\n";
-			bRunning = false;
-		}
+	switch (State)
+	{
+	case EGameState::Caught:
+		std::cout << "\nBUSTED! The police caught you!\n";
+		break;
+	case EGameState::Escaped:
+		std::cout << "\nYou made it to the safehouse!\n";
+		break;
+	case EGameState::Quit:
+		std::cout << "\nYou gave up!\n";
+		break;
 	}
 
 	std::cout << "\nPress any key to exit...";

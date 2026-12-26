@@ -10,7 +10,7 @@ Level::Level()
 		"####################",
 		"#..................#",
 		"#.#####....#####...#",
-		"#.#...#....#.......#",
+		"#.#...#....#.H.....#",
 		"#.#...######...###.#",
 		"#..................#",
 		"####################"
@@ -26,6 +26,17 @@ bool Level::IsWall(int X, int Y) const
 	}
 
 	return Map[Y][X] == '#';
+}
+
+bool Level::IsSafehouse(int X, int Y) const
+{
+	if (Y < 0 || Y >= static_cast<int>(Map.size()) ||
+		X < 0 || X >= static_cast<int>(Map[Y].size()))
+	{
+		return false;
+	}
+
+	return Map[Y][X] == 'H';
 }
 
 void Level::Draw(const Player& ThePlayer, const Police& ThePolice) const
