@@ -1,17 +1,11 @@
 # Getaway
 
+![License](https://img.shields.io/github/license/SoyAlinsua/getaway) ![Release](https://img.shields.io/github/v/release/SoyAlinsua/getaway)
+
 A small ASCII chase game for the Windows console, written in C++.
 Find the money and reach the safehouse before the police catch you.
 
-```
-####################
-#@.................#
-#.#####....#####...#
-#.#...#....#.H.....#
-#.#...######...###.#
-#................P.#
-####################
-```
+![Getaway Gameplay](docs/getaway.gif)
 
 ## Controls
 
@@ -45,3 +39,7 @@ Click **More info → Run anyway** to start it.
 
 Open `Getaway.slnx` in Visual Studio 2026 and build the **Release** configuration.
 Windows only (uses `conio.h` and `windows.h`).
+
+## License
+
+Getaway is released under the [MIT License](LICENSE).
