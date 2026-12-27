@@ -42,4 +42,4 @@ Windows only (uses `conio.h` and `windows.h`).
 
 ## License
 
-Getaway is released under the [MIT License](LICENSE).
+Getaway is released under the [MIT License](LICENSE.txt).
