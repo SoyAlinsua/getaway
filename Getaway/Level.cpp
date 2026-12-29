@@ -21,41 +21,28 @@ Level::Level()
 
 bool Level::IsWall(int X, int Y) const
 {
-	if (Y < 0 || Y >= static_cast<int>(Map.size()) ||
-		X < 0 || X >= static_cast<int>(Map[Y].size()))
-	{
-		return true;
-	}
-
-	return Map[Y][X] == '#';
+	return GetTile(X, Y) == '#';
 }
 
 bool Level::IsSafehouse(int X, int Y) const
 {
-	if (Y < 0 || Y >= static_cast<int>(Map.size()) ||
-		X < 0 || X >= static_cast<int>(Map[Y].size()))
-	{
-		return false;
-	}
-
-	return Map[Y][X] == 'H';
+	return GetTile(X, Y) == 'H';
 }
 
 bool Level::IsMoney(int X, int Y) const
 {
-	if (Y < 0 || Y >= static_cast<int>(Map.size()) ||
-		X < 0 || X >= static_cast<int>(Map[Y].size()))
-	{
-		return false;
-	}
+	return GetTile(X, Y) == '$';
+}
 
-	return Map[Y][X] == '$';
+bool Level::IsInside(int X, int Y) const
+{
+	return Y >= 0 && Y < static_cast<int>(Map.size()) 
+		&& X >= 0 && X < static_cast<int>(Map[Y].size());
 }
 
 void Level::PickUpMoney(int X, int Y)
 {
-	if (Y < 0 || Y >= static_cast<int>(Map.size()) ||
-		X < 0 || X >= static_cast<int>(Map[Y].size()))
+	if (!IsInside(X, Y))
 	{
 		return;
 	}
@@ -110,7 +97,7 @@ void Level::PlaceMoney(int Count)
 		int X = RandomX(Rng);
 		int Y = RandomY(Rng);
 
-		while (Map[Y][X] != '.' || (X == 1 && Y == 1) || (X == 17 && Y == 5))
+		while (GetTile(X, Y) != '.' || (X == 1 && Y == 1) || (X == 17 && Y == 5))
 		{
 			X = RandomX(Rng);
 			Y = RandomY(Rng);
@@ -118,4 +105,14 @@ void Level::PlaceMoney(int Count)
 
 		Map[Y][X] = '$';
 	}
+}
+
+char Level::GetTile(int X, int Y) const
+{
+	if (!IsInside(X, Y))
+	{
+		return '#';
+	}
+
+	return Map[Y][X];
 }

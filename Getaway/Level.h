@@ -20,4 +20,6 @@ public:
 private:
 	std::vector<std::string> Map;
 	std::mt19937 Rng;
+	bool IsInside(int X, int Y) const;
+	char GetTile(int X, int Y) const;
 };
