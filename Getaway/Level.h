@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
 #include <string>
+#include <random>
 
 class Player;
 class Police;
@@ -11,8 +12,12 @@ public:
 	Level();
 	bool IsWall(int X, int Y) const;
 	bool IsSafehouse(int X, int Y) const;
+	bool IsMoney(int X, int Y) const;
+	void PickUpMoney(int X, int Y);
 	void Draw(const Player& ThePlayer, const Police& ThePolice) const;
+	void PlaceMoney(int Count);
 
 private:
 	std::vector<std::string> Map;
+	std::mt19937 Rng;
 };

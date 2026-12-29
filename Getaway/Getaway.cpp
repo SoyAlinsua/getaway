@@ -13,7 +13,8 @@ bool IsCaught(const Player& ThePlayer, const Police& ThePolice)
 		&& ThePlayer.GetY() == ThePolice.GetY();
 }
 
-void DrawFrame(const Level& TheLevel, const Player& ThePlayer, const Police& ThePolice)
+void DrawFrame(const Level& TheLevel, const Player& ThePlayer, const Police& ThePolice,
+	int MoneyCollected, int TotalMoney)
 {
 	// Redraw in place (no flicker)
 	COORD TopLeft = { 0, 0 };
@@ -21,7 +22,17 @@ void DrawFrame(const Level& TheLevel, const Player& ThePlayer, const Police& The
 
 	TheLevel.Draw(ThePlayer, ThePolice);
 	std::cout << "\nPosition: " << ThePlayer.GetX() << ", " << ThePlayer.GetY() << "   \n"
-		<< "Police: " << ThePolice.GetX() << ", " << ThePolice.GetY() << "   \n";
+		<< "Police: " << ThePolice.GetX() << ", " << ThePolice.GetY() << "   \n"
+		<< "Money: " << MoneyCollected << " / " << TotalMoney << "   \n";
+
+	if (TheLevel.IsSafehouse(ThePlayer.GetX(), ThePlayer.GetY()) && MoneyCollected < TotalMoney)
+	{
+		std::cout << "You need all the money to escape!    \n";
+	}
+	else
+	{
+		std::cout << "                                     \n";
+	}
 }
 
 int main()
@@ -39,9 +50,13 @@ int main()
 		Police ThePolice(17, 5);
 		EGameState State = EGameState::Playing;
 
+		int TotalMoney = 5;
+		TheLevel.PlaceMoney(TotalMoney);
+		int MoneyCollected = 0;
+
 		while (State == EGameState::Playing)
 		{
-			DrawFrame(TheLevel, ThePlayer, ThePolice);
+			DrawFrame(TheLevel, ThePlayer, ThePolice, MoneyCollected, TotalMoney);
 
 			// One key per frame; discard extras so held keys don't pile up
 			char Key = _getch();
@@ -84,7 +99,15 @@ int main()
 
 			ThePlayer.TryMove(DX, DY, TheLevel);
 
-			if (TheLevel.IsSafehouse(ThePlayer.GetX(), ThePlayer.GetY()))
+			// Walking onto a $ picks it up
+			if (TheLevel.IsMoney(ThePlayer.GetX(), ThePlayer.GetY()))
+			{
+				TheLevel.PickUpMoney(ThePlayer.GetX(), ThePlayer.GetY());
+				MoneyCollected++;
+			}
+
+			// The safehouse only works once all the money is collected
+			if (TheLevel.IsSafehouse(ThePlayer.GetX(), ThePlayer.GetY()) && MoneyCollected == TotalMoney)
 			{
 				State = EGameState::Escaped;
 			}
@@ -105,7 +128,7 @@ int main()
 			}
 		}
 
-		DrawFrame(TheLevel, ThePlayer, ThePolice);
+		DrawFrame(TheLevel, ThePlayer, ThePolice, MoneyCollected, TotalMoney);
 
 		switch (State)
 		{
