@@ -13,18 +13,18 @@ Find the money and reach the safehouse before the police catch you.
 - **Q**: quit
 - **Y / N**: play again or exit (after a round ends)
 
-`@` is you, `P` is the police and `H` is the safehouse. If the police reach you, you're **BUSTED**.
+`@` is you, `P` is the police, `$` is money and `H` is the safehouse. Collect all the money, then reach the safehouse. If the police reach you, you're **BUSTED**.
 
 ## Status
 
-Early development. Currently: map, movement, walls, a police car (`P`) that chases you, with some random moves so it isn't too predictable, and a safehouse (`H`). Reach it to escape; get caught and you're **BUSTED**. Press `Q` to give up. After any ending, you can play again.
+Early development. Currently: map, movement, walls, a police car (`P`) that chases you, with some random moves so it isn't too predictable, money (`$`) placed randomly each round, and a safehouse (`H`). Collect all the money, then reach the safehouse to escape; get caught and you're **BUSTED**. Press `Q` to give up. After any ending, you can play again.
 
-**Next up:** money (`$`) to collect, and real-time police.
+**Next up:** real-time police, and smarter police that find their way around walls.
 
 ## Code structure
 
-- `Getaway.cpp`: the game loop and the play-again loop (draw, input, move, escape and catch checks, endings)
-- `Level.h/.cpp`: the map, wall and safehouse checks, and drawing
+- `Getaway.cpp`: the game loop and the play-again loop (draw, input, move, money pickup, escape and catch checks, endings)
+- `Level.h/.cpp`: the map, tile checks (walls, safehouse, money), random money placement, and drawing
 - `Player.h/.cpp`: position and movement
 - `Police.h/.cpp`: the police car, its chase logic and random moves
 - `GameState.h`: `EGameState` (Playing, Caught, Escaped, Quit)
