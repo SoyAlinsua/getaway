@@ -17,13 +17,13 @@ Find the money and reach the safehouse before the police catch you.
 
 ## Status
 
-Early development. Currently: map, movement, walls, a police car (`P`) that chases you, with some random moves so it isn't too predictable, money (`$`) placed randomly each round, and a safehouse (`H`). Collect all the money, then reach the safehouse to escape; get caught and you're **BUSTED**. Press `Q` to give up. After any ending, you can play again.
+Early development. Currently: map, movement, walls, money (`$`) placed randomly each round, a safehouse (`H`), and a police car (`P`) that chases you on its own, even when you stand still. The police get faster with each coin you collect and make some random moves so they aren't too predictable. Collect all the money, then reach the safehouse to escape; get caught and you're **BUSTED**. Press `Q` to give up. After any ending, you can play again.
 
-**Next up:** real-time police, and smarter police that find their way around walls.
+**Next up:** smarter police that find their way around walls (see [#5](../../issues/5)).
 
 ## Code structure
 
-- `Getaway.cpp`: the game loop and the play-again loop (draw, input, move, money pickup, escape and catch checks, endings)
+- `Getaway.cpp`: the real-time game loop (input, police timer, redraw) and the play-again loop
 - `Level.h/.cpp`: the map, tile checks (walls, safehouse, money), random money placement, and drawing
 - `Player.h/.cpp`: position and movement
 - `Police.h/.cpp`: the police car, its chase logic and random moves
@@ -40,6 +40,10 @@ Click **More info → Run anyway** to start it.
 
 Open `Getaway.slnx` in Visual Studio 2026 and build the **Release** configuration.
 Windows only (uses `conio.h` and `windows.h`).
+
+## Known issues
+
+- The police can get stuck behind walls ([#5](../../issues/5)).
 
 ## License
 
