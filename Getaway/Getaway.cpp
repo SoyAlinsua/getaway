@@ -1,11 +1,19 @@
-#include <iostream>
-#include <conio.h>
-#include <cstdlib>
+// Stops Windows.h from defining min/max macros (they break std::max)
+#define NOMINMAX
 #include <Windows.h>
+#include <conio.h>
+
+#include <algorithm>
+#include <chrono>
+#include <cstdlib>
+#include <iostream>
+#include <thread>
+
+#include "GameState.h"
 #include "Level.h"
 #include "Player.h"
 #include "Police.h"
-#include "GameState.h"
+
 
 bool IsCaught(const Player& ThePlayer, const Police& ThePolice)
 {
@@ -54,70 +62,86 @@ int main()
 		TheLevel.PlaceMoney(TotalMoney);
 		int MoneyCollected = 0;
 
+		int StartStepMs = 400;
+		int StepPerCoinMs = 50;
+		int MinStepMs = 150;
+		int PoliceStepMs = StartStepMs;
+
+		auto LastPoliceMove = std::chrono::steady_clock::now();
+		bool bNeedsRedraw = true;
+
 		while (State == EGameState::Playing)
 		{
-			DrawFrame(TheLevel, ThePlayer, ThePolice, MoneyCollected, TotalMoney);
-
-			// One key per frame; discard extras so held keys don't pile up
-			char Key = _getch();
-			while (_kbhit())
+			if (_kbhit())
 			{
-				(void)_getch();
+				char Key = _getch();
+				
+				// Drop keys that piled up while held down
+				while (_kbhit())
+				{
+					(void)_getch();
+				}
+
+				// Direction for this frame (0, 0 = stay)
+				int DX = 0;
+				int DY = 0;
+
+				switch (Key)
+				{
+				case 'w':
+				case 'W':
+					DY = -1;
+					break;
+
+				case 's':
+				case 'S':
+					DY = 1;
+					break;
+
+				case 'a':
+				case 'A':
+					DX = -1;
+					break;
+
+				case 'd':
+				case 'D':
+					DX = 1;
+					break;
+
+				case 'q':
+				case 'Q':
+					State = EGameState::Quit;
+					break;
+				}
+
+				ThePlayer.TryMove(DX, DY, TheLevel);
+
+				// Walking onto a $ picks it up
+				if (TheLevel.IsMoney(ThePlayer.GetX(), ThePlayer.GetY()))
+				{
+					TheLevel.PickUpMoney(ThePlayer.GetX(), ThePlayer.GetY());
+					MoneyCollected++;
+
+					PoliceStepMs = std::max(MinStepMs, StartStepMs - MoneyCollected * StepPerCoinMs);
+				}
+
+				// The safehouse only works once all the money is collected
+				if (TheLevel.IsSafehouse(ThePlayer.GetX(), ThePlayer.GetY()) && MoneyCollected == TotalMoney)
+				{
+					State = EGameState::Escaped;
+				}
+				else if (IsCaught(ThePlayer, ThePolice))
+				{
+					State = EGameState::Caught;
+				}
+
+				bNeedsRedraw = true;
 			}
 
-			// Direction for this frame (0, 0 = stay)
-			int DX = 0;
-			int DY = 0;
+			auto Now = std::chrono::steady_clock::now();
 
-			switch (Key)
-			{
-			case 'w':
-			case 'W':
-				DY = -1;
-				break;
-
-			case 's':
-			case 'S':
-				DY = 1;
-				break;
-
-			case 'a':
-			case 'A':
-				DX = -1;
-				break;
-
-			case 'd':
-			case 'D':
-				DX = 1;
-				break;
-
-			case 'q':
-			case 'Q':
-				State = EGameState::Quit;
-				break;
-			}
-
-			ThePlayer.TryMove(DX, DY, TheLevel);
-
-			// Walking onto a $ picks it up
-			if (TheLevel.IsMoney(ThePlayer.GetX(), ThePlayer.GetY()))
-			{
-				TheLevel.PickUpMoney(ThePlayer.GetX(), ThePlayer.GetY());
-				MoneyCollected++;
-			}
-
-			// The safehouse only works once all the money is collected
-			if (TheLevel.IsSafehouse(ThePlayer.GetX(), ThePlayer.GetY()) && MoneyCollected == TotalMoney)
-			{
-				State = EGameState::Escaped;
-			}
-			else if (IsCaught(ThePlayer, ThePolice))
-			{
-				State = EGameState::Caught;
-			}
-
-			// Police move only if the game is still on
-			if (State == EGameState::Playing)
+			// Police only move on their own timer if the game's still on
+			if (State == EGameState::Playing && Now - LastPoliceMove >= std::chrono::milliseconds(PoliceStepMs))
 			{
 				ThePolice.ChasePlayer(ThePlayer, TheLevel);
 
@@ -125,7 +149,20 @@ int main()
 				{
 					State = EGameState::Caught;
 				}
+
+				bNeedsRedraw = true;
+				LastPoliceMove = Now;
 			}
+
+			// Redraw only if something changed
+			if (bNeedsRedraw)
+			{
+				DrawFrame(TheLevel, ThePlayer, ThePolice, MoneyCollected, TotalMoney);
+				bNeedsRedraw = false;
+			}
+
+			// Sleep 10 ms so the loop doesn't overload the CPU
+			std::this_thread::sleep_for(std::chrono::milliseconds(10));
 		}
 
 		DrawFrame(TheLevel, ThePlayer, ThePolice, MoneyCollected, TotalMoney);
