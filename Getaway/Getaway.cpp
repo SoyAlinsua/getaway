@@ -67,11 +67,17 @@ int main()
 		int MinStepMs = 150;
 		int PoliceStepMs = StartStepMs;
 
+		int PlayerStepMs = 120;
+		auto LastPlayerMove = std::chrono::steady_clock::now();
+
 		auto LastPoliceMove = std::chrono::steady_clock::now();
+		auto Now = std::chrono::steady_clock::now();
 		bool bNeedsRedraw = true;
 
 		while (State == EGameState::Playing)
 		{
+			auto Now = std::chrono::steady_clock::now();
+
 			if (_kbhit())
 			{
 				char Key = _getch();
@@ -114,31 +120,37 @@ int main()
 					break;
 				}
 
-				ThePlayer.TryMove(DX, DY, TheLevel);
+				bool bWantsToMove = (DX != 0 || DY != 0);
+				bool bCanMove = Now - LastPlayerMove >= std::chrono::milliseconds(PlayerStepMs);
 
-				// Walking onto a $ picks it up
-				if (TheLevel.IsMoney(ThePlayer.GetX(), ThePlayer.GetY()))
+				if (bWantsToMove && bCanMove)
 				{
-					TheLevel.PickUpMoney(ThePlayer.GetX(), ThePlayer.GetY());
-					MoneyCollected++;
+					ThePlayer.TryMove(DX, DY, TheLevel);
+					LastPlayerMove = Now;
 
-					PoliceStepMs = std::max(MinStepMs, StartStepMs - MoneyCollected * StepPerCoinMs);
-				}
+					// Walking onto a $ picks it up
+					if (TheLevel.IsMoney(ThePlayer.GetX(), ThePlayer.GetY()))
+					{
+						TheLevel.PickUpMoney(ThePlayer.GetX(), ThePlayer.GetY());
+						MoneyCollected++;
 
-				// The safehouse only works once all the money is collected
-				if (TheLevel.IsSafehouse(ThePlayer.GetX(), ThePlayer.GetY()) && MoneyCollected == TotalMoney)
-				{
-					State = EGameState::Escaped;
-				}
-				else if (IsCaught(ThePlayer, ThePolice))
-				{
-					State = EGameState::Caught;
-				}
+						PoliceStepMs = std::max(MinStepMs, StartStepMs - MoneyCollected * StepPerCoinMs);
+					}
 
-				bNeedsRedraw = true;
+					// The safehouse only works once all the money is collected
+					if (TheLevel.IsSafehouse(ThePlayer.GetX(), ThePlayer.GetY()) && MoneyCollected == TotalMoney)
+					{
+						State = EGameState::Escaped;
+					}
+					else if (IsCaught(ThePlayer, ThePolice))
+					{
+						State = EGameState::Caught;
+					}
+
+					bNeedsRedraw = true;
+				}
 			}
 
-			auto Now = std::chrono::steady_clock::now();
 
 			// Police only move on their own timer if the game's still on
 			if (State == EGameState::Playing && Now - LastPoliceMove >= std::chrono::milliseconds(PoliceStepMs))
