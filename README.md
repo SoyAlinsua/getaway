@@ -17,16 +17,16 @@ Find the money and reach the safehouse before the police catch you.
 
 ## Status
 
-Early development. Currently: map, movement, walls, money (`$`) placed randomly each round, a safehouse (`H`), and a police car (`P`) that chases you on its own, even when you stand still. The police get faster with each coin you collect and make some random moves so they aren't too predictable. Collect all the money, then reach the safehouse to escape; get caught and you're **BUSTED**. Press `Q` to give up. After any ending, you can play again.
+Early development. Currently: map, movement, walls, money (`$`) placed randomly each round, a safehouse (`H`), and a police car (`P`) that chases you on its own and finds its way around walls, even when you stand still. The police get faster with each coin you collect and make some random moves so they aren't too predictable. Collect all the money, then reach the safehouse to escape; get caught and you're **BUSTED**. Press `Q` to give up. After any ending, you can play again.
 
-**Next up:** smarter police that find their way around walls (see [#5](../../issues/5)).
+**Next up:** an escape timer with a best time ([#7](../../issues/7), [#8](../../issues/8), [#9](../../issues/9)), then colors in the console ([#10](../../issues/10)).
 
 ## Code structure
 
 - `Getaway.cpp`: the real-time game loop (input, police timer, redraw) and the play-again loop
-- `Level.h/.cpp`: the map, tile checks (walls, safehouse, money), random money placement, and drawing
+- `Level.h/.cpp`: the map, tile checks (walls, safehouse, money), random money placement, pathfinding (`GetStepToward`, a BFS distance map) and drawing
 - `Player.h/.cpp`: position and movement
-- `Police.h/.cpp`: the police car, its chase logic and random moves
+- `Police.h/.cpp`: the police car, which asks the level for the shortest step toward you and sometimes moves randomly
 - `GameState.h`: `EGameState` (Playing, Caught, Escaped, Quit)
 
 ## Running
@@ -43,7 +43,7 @@ Windows only (uses `conio.h` and `windows.h`).
 
 ## Known issues
 
-- The police can get stuck behind walls ([#5](../../issues/5)).
+None right now. Found one? Please [open an issue](../../issues).
 
 ## License
 
