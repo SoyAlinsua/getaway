@@ -1,4 +1,6 @@
 #include <iostream>
+#include <queue>
+
 #include "Level.h"
 #include "Police.h"
 #include "Player.h"
@@ -104,6 +106,63 @@ void Level::PlaceMoney(int Count)
 		}
 
 		Map[Y][X] = '$';
+	}
+}
+
+void Level::GetStepToward(int FromX, int FromY, int TargetX, int TargetY, int& OutDX, int& OutDY) const
+{
+	const int DirX[4] = { 1, -1, 0, 0 };
+	const int DirY[4] = { 0, 0, 1, -1 };
+
+	// Don't move (0,0 = stay)
+	OutDX = 0;
+	OutDY = 0;
+
+	// Distance grid
+	std::vector<std::vector<int>> Distance(Map.size(), std::vector<int>(Map[0].size(), -1));
+
+	std::queue<std::pair<int, int>> ToVisit;
+
+	Distance[TargetY][TargetX] = 0;
+	ToVisit.push({ TargetX, TargetY });
+
+	while (!ToVisit.empty())
+	{
+		std::pair<int, int> Tile = ToVisit.front();
+		ToVisit.pop();
+
+		int TileX = Tile.first;
+		int TileY = Tile.second;
+
+		for (int i = 0; i < 4; i++)
+		{
+			int NextX = TileX + DirX[i];
+			int NextY = TileY + DirY[i];
+
+			if (IsWall(NextX, NextY)) continue;
+			if (Distance[NextY][NextX] != -1) continue;
+
+			Distance[NextY][NextX] = Distance[TileY][TileX] + 1;
+			ToVisit.push({ NextX, NextY });
+		}
+	}
+
+	int Best = 9999;
+
+	for (int i = 0; i < 4; i++)
+	{
+		int NextX = FromX + DirX[i];
+		int NextY = FromY + DirY[i];
+
+		if (IsWall(NextX, NextY)) continue;
+		if (Distance[NextY][NextX] == -1) continue;
+
+		if (Distance[NextY][NextX] < Best)
+		{
+			Best = Distance[NextY][NextX];
+			OutDX = DirX[i];
+			OutDY = DirY[i];
+		}
 	}
 }
 

@@ -16,6 +16,7 @@ public:
 	void PickUpMoney(int X, int Y);
 	void Draw(const Player& ThePlayer, const Police& ThePolice) const;
 	void PlaceMoney(int Count);
+	void GetStepToward(int FromX, int FromY, int TargetX, int TargetY, int& OutDX, int& OutDY) const;
 
 private:
 	std::vector<std::string> Map;

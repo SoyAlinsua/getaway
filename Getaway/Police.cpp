@@ -66,58 +66,10 @@ void Police::ChasePlayer(const Player& ThePlayer, const Level& TheLevel)
 	}
 
 	int DX = 0;
-	if (ThePlayer.GetX() < GetX())
-	{
-		DX = -1;
-	}
-	else if (ThePlayer.GetX() > GetX())
-	{
-		DX = 1;
-	}
-
 	int DY = 0;
-	if (ThePlayer.GetY() < GetY())
-	{
-		DY = -1;
-	}
-	else if (ThePlayer.GetY() > GetY())
-	{
-		DY = 1;
-	}
 
-	int GapX = std::abs(ThePlayer.GetX() - X);
-	int GapY = std::abs(ThePlayer.GetY() - Y);
+	TheLevel.GetStepToward(GetX(), GetY(), ThePlayer.GetX(), ThePlayer.GetY(), DX, DY);
 
-	int FirstDX = 0, FirstDY = 0;
-	int SecondDX = 0, SecondDY = 0;
-
-	if (GapX > GapY)
-	{
-		FirstDX = DX;
-		SecondDY = DY;
-	}
-	else
-	{
-		FirstDY = DY;
-		SecondDX = DX;
-	}
-
-	int NewX = X + FirstDX;
-	int NewY = Y + FirstDY;
-
-	if (!TheLevel.IsWall(NewX, NewY))
-	{
-		X = NewX;
-		Y = NewY;
-		return;
-	}
-
-	NewX = X + SecondDX;
-	NewY = Y + SecondDY;
-
-	if (!TheLevel.IsWall(NewX, NewY))
-	{
-		X = NewX;
-		Y = NewY;
-	}
+	X += DX;
+	Y += DY;
 }
