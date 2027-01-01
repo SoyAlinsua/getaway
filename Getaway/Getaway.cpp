@@ -48,6 +48,7 @@ int main()
 {
 	Level TheLevel;
 	bool bPlayAgain = true;
+	float BestSeconds = 9999;
 
 	// Each pass of this loop is one round
 	while (bPlayAgain)
@@ -192,6 +193,14 @@ int main()
 		case EGameState::Escaped:
 			std::cout << "\nYou made it to the safehouse! You took " 
 				<< std::fixed << std::setprecision(1) << Seconds << " seconds\n";
+			if (BestSeconds >= Seconds)
+			{
+				std::cout << "New Best!\n";
+				BestSeconds = Seconds;
+			}
+
+			std::cout << "Best time: " << std::fixed 
+				<< std::setprecision(1) << BestSeconds << " seconds\n";
 			break;
 		case EGameState::Quit:
 			std::cout << "\nYou gave up!\n";
