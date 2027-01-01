@@ -214,7 +214,11 @@ int main()
 
 		std::cout << "Play again? (Y/N) ";
 
-		char Answer = _getch();
+		char Answer;
+		do
+		{
+			Answer = _getch();
+		} while (Answer != 'y' && Answer != 'Y' && Answer != 'n' && Answer != 'N');
 
 		switch (Answer)
 		{
@@ -224,9 +228,6 @@ int main()
 			break;
 		case 'n':
 		case 'N':
-			bPlayAgain = false;
-			break;
-		default:
 			bPlayAgain = false;
 			break;
 		}
