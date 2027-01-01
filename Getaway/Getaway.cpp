@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cstdlib>
+#include <iomanip>
 #include <iostream>
 #include <thread>
 
@@ -62,6 +63,8 @@ int main()
 		TheLevel.PlaceMoney(TotalMoney);
 		int MoneyCollected = 0;
 
+		auto RoundStart = std::chrono::steady_clock::now();
+
 		int StartStepMs = 400;
 		int StepPerCoinMs = 50;
 		int MinStepMs = 150;
@@ -71,7 +74,6 @@ int main()
 		auto LastPlayerMove = std::chrono::steady_clock::now();
 
 		auto LastPoliceMove = std::chrono::steady_clock::now();
-		auto Now = std::chrono::steady_clock::now();
 		bool bNeedsRedraw = true;
 
 		while (State == EGameState::Playing)
@@ -151,7 +153,6 @@ int main()
 				}
 			}
 
-
 			// Police only move on their own timer if the game's still on
 			if (State == EGameState::Playing && Now - LastPoliceMove >= std::chrono::milliseconds(PoliceStepMs))
 			{
@@ -177,6 +178,10 @@ int main()
 			std::this_thread::sleep_for(std::chrono::milliseconds(10));
 		}
 
+		auto RoundEnd = std::chrono::steady_clock::now();
+
+		float Seconds = std::chrono::duration<float>(RoundEnd - RoundStart).count();
+
 		DrawFrame(TheLevel, ThePlayer, ThePolice, MoneyCollected, TotalMoney);
 
 		switch (State)
@@ -185,7 +190,8 @@ int main()
 			std::cout << "\nBUSTED! The police caught you!\n";
 			break;
 		case EGameState::Escaped:
-			std::cout << "\nYou made it to the safehouse!\n";
+			std::cout << "\nYou made it to the safehouse! You took " 
+				<< std::fixed << std::setprecision(1) << Seconds << " seconds\n";
 			break;
 		case EGameState::Quit:
 			std::cout << "\nYou gave up!\n";
